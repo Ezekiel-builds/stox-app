@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
+import { useUserStore } from "../store/useUserStore";
 
 export default function HeroSection() {
+  const { profile } = useUserStore();
+  console.log("Profile in HeroSection:", profile);
   return (
     <section className="hero flex min-h-[calc(100svh-5rem)] flex-col items-center justify-center gap-5 px-5 font-body text-text sm:px-8 md:min-h-[72vh] md:gap-6 lg:min-h-screen">
       <h1 className="hero__header mt-12 max-w-205 text-center font-heading text-[2.8rem] leading-[1.05] sm:text-6xl md:mt-20 lg:text-[5rem]" data-aos="fade-up">
@@ -9,6 +12,7 @@ export default function HeroSection() {
       </h1>
 
       <p className="hero__text max-w-180 px-2 text-center text-[14px] text-text-muted sm:text-sm" data-aos="fade-up" data-aos-delay="150">
+        {profile?.business_name && `Welcome, ${profile.business_name}. `}
         STox helps you organize your products, track accurate stock quantities,
         and stay in complete control of warehouse flow all in one calm,
         structured space.

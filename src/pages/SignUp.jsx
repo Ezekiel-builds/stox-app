@@ -1,5 +1,6 @@
 import { supabase } from "../../SupabaseClient";
 import { Link } from "react-router-dom";
+import { useUserStore } from "../store/useUserStore";
 import { useState } from "react";
 import StoxLogo from "../assets/Stox-logo.png";
 
@@ -16,6 +17,7 @@ const BUSINESS_TYPES = [
 const STOCK_LEVELS = [3, 5, 10];
 
 export default function SignUp() {
+
   /* Step 1 fields */
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,6 +32,8 @@ export default function SignUp() {
   const [submitting, setSubmitting] = useState(false);
 
   const [step, setStep] = useState(1);
+
+  const { setProfile } = useUserStore();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -48,24 +52,29 @@ export default function SignUp() {
     console.log("Vault Created.", data.user);
     setUserId(data.user?.id ?? null);
     setSubmitting(true)
-    setStatus("User added!");
     setStep(2)
   }
 
-  async function handleProile(e) {
+  async function handleProfile(e) {
     e.preventDefault();
 
-    const {error} = await supabase.from("profiles").insert({
+    const {data: savedProfile, error} = await supabase.from("profiles")
+    .insert({
       id: userId,
       business_name: businessName,
       business_type: businessType,
       low_stock_threshold: lowStockThreshold,
-    });
+    })
+    .select()
+    .single()
+    ;
 
     if(error) {
-      console.log(`Error: ${error.message}`)
+      console.log(`Error: ${error.message}`);
+      return;
     }
 
+    setProfile(savedProfile);
     console.log("Profile Created!")
   }
 
@@ -88,7 +97,7 @@ export default function SignUp() {
 
           <div className="flex items-center gap-5 text-xs">
             <span className="font-mono tracking-widest text-[#777777]">
-              01 / 02
+              0{step} / 02
             </span>
             <Link
               to="/login"
@@ -196,7 +205,7 @@ export default function SignUp() {
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-text px-6 py-3.5 text-sm font-medium text-background transition-colors hover:bg-[#262626]"
             >
               <span>Continue</span>
-              <i className="fi fi-rr-arrow-right text-xs" />
+              <i className="fi fi-rr-arrow-right absolute top-4 text-xs" />
             </button>
           </form> 
         </div>
@@ -224,7 +233,7 @@ export default function SignUp() {
             </div>
 
             {/* Store Architecture Form */}
-            <form onSubmit={handleProile} className="space-y-6">
+            <form onSubmit={handleProfile} className="space-y-6">
               {/* Store Name */}
               <div>
                 <label

@@ -1,3 +1,5 @@
+import { useUserStore } from "../store/useUserStore";
+
 const STATS_CARDS = [
   {
     id: "total",
@@ -102,6 +104,7 @@ const STOCK_ITEMS = [
 ];
 
 export default function Preview() {
+  const { profile } = useUserStore();
   return (
     <section
       id="system-preview"
@@ -141,7 +144,7 @@ export default function Preview() {
 
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary-light px-3.5 py-1 text-[11px] font-medium text-numbers">
             <span className="h-2 w-2 rounded-full bg-primary" />
-            <span>North Brooklyn Atelier • Active</span>
+            <span>{profile?.business_name || "Nothern Atelier"} • Active</span>
           </div>
         </div>
 
@@ -211,7 +214,7 @@ export default function Preview() {
                             : "text-text"
                       }`}
                     >
-                      {card.value}
+                      {card.value }
                     </span>
 
                     <span
